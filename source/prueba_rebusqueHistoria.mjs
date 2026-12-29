@@ -17,6 +17,22 @@ import textos from '../dist/rebusqueHistoriaTextos.js'
 
 const barrios=Object.keys(BARRIOS)
 
+// --- Las caras: claves que existen, con su archivo, y sólo de las que ya están publicadas (urbano*, urbana* y calle*
+// llegan por otro cambio). Nadie repite cara dentro de su barrio, tampoco con quien le surte. ---
+{const fuente=await readFile(new URL('../dist/rebusque.js',import.meta.url),'utf8')
+ const proveedores=Object.fromEntries([...fuente.match(/PROVEEDORES=\{([^}]*)\}/)[1].matchAll(/(\w+):'(\w+)'/g)].map(m=>[m[1],m[2]]))
+ const lista=await readFile(new URL('../dist/modelosPersonas.js',import.meta.url),'utf8')
+ for(const b of Object.keys(PUNTOS)){
+  const caras=[...guion(b).elenco,guion(b).rival].map(q=>q.persona).concat(proveedores[b])
+  assert.equal(new Set(caras).size,5,b+': cara repetida '+caras)
+  for(const k of caras){
+   assert.doesNotMatch(k,/^(urban|calle)/,b+': '+k)
+   assert.ok(lista.includes("['"+k+"'"),b+': no está en modelosPersonas.js '+k)
+   assert.ok(existsSync(new URL('../dist/calle/gente/'+k+'.bin',import.meta.url)),b+': falta '+k+'.bin')
+  }
+ }
+}
+
 // --- El guion: tres personas, un rival y siete días completos en cada barrio; siempre hay una salida gratis. ---
 const modelos=await readFile(new URL('../dist/modelosPersonas.js',import.meta.url),'utf8')
 for(const b of barrios){

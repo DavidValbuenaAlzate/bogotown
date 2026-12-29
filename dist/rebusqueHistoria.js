@@ -29,8 +29,8 @@ const GUIONES={
   elenco:[
    persona(tr('Doña Nubia'),'mujer08',tr('Vende libros de segunda'),tr('Un libro y un tinto arreglan cualquier mañana.')),
    persona(tr('Don Hernán'),'hombre17',tr('Embola zapatos hace treinta años'),tr('Camine derecho, que por los zapatos se conoce a la gente.')),
-   persona(tr('Marcela'),'urbana01',tr('Vende mango biche con sal'),tr('¿Con limón o sin limón? Eso dice mucho de cada quien.'))],
-  rival:persona(tr('Wilson'),'urbano01',tr('El rey del tinto, según él'),tr('Mi termo lleva más años en esta cuadra que usted.')),
+   persona(tr('Marcela'),'oficinaf01',tr('Vende mango biche con sal'),tr('¿Con limón o sin limón? Eso dice mucho de cada quien.'))],
+  rival:persona(tr('Wilson'),'hombre07',tr('El rey del tinto, según él'),tr('Mi termo lleva más años en esta cuadra que usted.')),
   dias:[
    dia(tr('Primer día en el Centro. La cuadra mira, saluda poco y se acuerda de todo.'),
     traer(0,'vasos',5,3000,tr('Se me acabaron los vasos y hay club de lectura. ¿Me trae cinco?'),tr('Quedó inscrita su buena voluntad en mi cuaderno.')),
@@ -118,7 +118,7 @@ const GUIONES={
    persona(tr('Doña Stella'),'oficinaf01',tr('Manda en la olla del salón comunal'),tr('Aquí el que ayuda, repite plato.')),
    persona(tr('Jairo'),'obrero01',tr('Tiene taller de bicicletas'),tr('Todo en la vida es cuestión de cadena y grasa.')),
    persona(tr('Lorena'),'enfermera01',tr('Trabaja de noche en una clínica'),tr('Ese tinto me devuelve el turno completo.'))],
-  rival:persona(tr('Fabián'),'urbano02',tr('Vende con parlante y promoción eterna'),tr('¡Lleve dos y le doy el saludo gratis!')),
+  rival:persona(tr('Fabián'),'hombre07',tr('Vende con parlante y promoción eterna'),tr('¡Lleve dos y le doy el saludo gratis!')),
   dias:[
    dia(tr('Primer día en Kennedy. Aquí se madruga más que el sol y se pregunta de frente.'),
     llevar(0,1,3000,tr('Lleve esta portacomida al taller de Jairo.'),tr('Sudado de pollo. Usted trajo la felicidad.')),
@@ -160,9 +160,9 @@ const GUIONES={
  bolivar:()=>({
   elenco:[
    persona(tr('Doña Gladys'),'mujer09',tr('Tiene la tienda de la loma'),tr('Suba despacio, que la loma cobra peaje en aire.')),
-   persona(tr('Camilo'),'urbano01',tr('Pinta murales'),tr('A esta pared le falta amarillo. Y a ese puesto también.')),
+   persona(tr('Camilo'),'hombre17',tr('Pinta murales'),tr('A esta pared le falta amarillo. Y a ese puesto también.')),
    persona(tr('Doña Mercedes'),'mujer08',tr('Cultiva la huerta de la cuadra'),tr('La cilantrera no se riega con afán.'))],
-  rival:persona(tr('Yolanda'),'urbana01',tr('Vende aromáticas hace veinte años'),tr('Yo aquí vendía cuando no había ni cable.')),
+  rival:persona(tr('Yolanda'),'oficinaf04',tr('Vende aromáticas hace veinte años'),tr('Yo aquí vendía cuando no había ni cable.')),
   dias:[
    dia(tr('Primer día en Ciudad Bolívar. La ciudad entera se ve desde acá, y el frío también.'),
     traer(0,'agua',2,4000,tr('Se atrasó el surtido de la tienda. ¿Me trae dos aguas?'),tr('Cumplió. En esta loma eso se recuerda.')),
