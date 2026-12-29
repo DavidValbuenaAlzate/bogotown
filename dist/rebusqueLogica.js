@@ -1,5 +1,6 @@
 // Reglas de «Vida bogotana»: el día, la plata, la mercancía, la demanda y el guardado. Sin dibujo ni interfaz
 // (rebusque.js), para probarlo en Node (source/prueba_rebusque.mjs). La caja es propia: no toca la plata del juego.
+import {leerHistoria,ventaja} from './rebusqueHistoria.js'
 export const SEG_HORA=720/17 // de 5 a. m. a 10 p. m. en unos 12 minutos
 export const INSUMOS={cafe:{paquete:10,precio:3000},vasos:{paquete:20,precio:1200},agua:{paquete:6,precio:5400},pan:{paquete:10,precio:4000}}
 // Precio suave, justo y alto. «pan» es tinto con pan.
@@ -56,6 +57,7 @@ export function leer(texto){
  if(Array.isArray(d.cola))e.cola=d.cola.filter(q=>q&&Object.hasOwn(GASTA,q.pide)&&q.espera>0&&q.paciencia>0).slice(0,COLA)
  e.espera=limitar(d.espera,0,1e4,0);e.ocupado=limitar(d.ocupado,0,10,0)
  for(const k in e.hoy)e.hoy[k]=limitar(d.hoy?.[k],0,1e9,0)
+ const h=leerHistoria(d.historia);if(h)e.historia=h
  return e
 }
 export function clima(e){
@@ -112,13 +114,13 @@ export function tic(e,dt,presente){
  }
  if(!presente){e.espera=0;return r}
  const tipo=BARRIOS[e.barrio].esquinas[e.esquina].tipo
- const porHora=ritmo(tipo,e.hora,e.precio,clima(e),e.clientela)*BARRIOS[e.barrio].gente
+ const porHora=ritmo(tipo,e.hora,e.precio,clima(e),e.clientela)*BARRIOS[e.barrio].gente*ventaja(e,'gente',clima(e))
  if(!porHora)return r
  // Llegadas de Poisson: se sortea cuántos turnos faltan y se gastan al ritmo de la hora.
  if(e.espera<=0)e.espera=.25-Math.log(1-azar(e))*.75
  e.espera-=dt*porHora/SEG_HORA
  if(e.espera<=0&&e.cola.length<COLA){
-  const p=paciencia(e)
+  const p=paciencia(e)+ventaja(e,'paciencia')
   e.cola.push({pide:pedido(e,tipo),espera:p,paciencia:p});r.llegan++
  }
  return r
@@ -137,7 +139,7 @@ export function atender(e){
  if(napa)e.inventario.pan--
  // Atender rápido y con ñapa hace clientela; cobrar caro la gasta.
  fama(e,(napa?.03:.001)+(q.espera>q.paciencia/2?.002:0)+(e.precio===0?.001:e.precio===2?-.004:0))
- e.ocupado=q.pide==='pan'||napa?1.6:1.1
+ e.ocupado=(q.pide==='pan'||napa?1.6:1.1)*ventaja(e,'servir')
  return {venta,pide:q.pide,napa}
 }
 // Cuentas del día. Lo que no alcance queda debiéndose (con interés) y se nota en la clientela.
