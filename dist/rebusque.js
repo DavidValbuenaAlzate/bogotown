@@ -2,6 +2,7 @@
 // la pausa. Las reglas están en rebusqueLogica.js; aquí van las personas, el puesto, el reloj y los paneles.
 // La caja es propia y se guarda aparte: el modo no toca la plata, las armas ni los encargos del juego.
 import {BARRIOS,TIPOS,INSUMOS,PRECIOS,nueva,leer,comprar,precioInsumo,tic,atender,cerrar,siguiente,clima,arriendo,enPuesto} from './rebusqueLogica.js'
+import {historiaVista} from './rebusqueHistoriaVista.js'
 import {sueloDePie} from './personajes.js'
 import {solidoSuelto} from './espacio.js'
 import {pesos} from './arsenal.js'
@@ -121,6 +122,8 @@ export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
    entrar(nueva(crypto.getRandomValues(new Uint32Array(1))[0]),true)
   })
  }
+
+ const historia=historiaVista({p,gente,say,tarjeta,mostrar,titulo,listo,panel,guardar,pintar,partida:()=>e,activo:()=>activo})
 
  // --- Las personas y el puesto ---
  let proveedor=null,fila=[],mostrador=null,puesto=null,quitar=null,ocupaEn=-1
@@ -260,7 +263,7 @@ export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
   const linea=(a,b,clase='')=>`<dt class="${clase}">${a}</dt><dd class="${clase}">${b}</dd>`
   mostrar(titulo(tr('Cuentas del día {n}',{n:c.dia}))+`<dl>${linea(tr('Atendidos'),c.ventas)}${linea(tr('Se fueron sin comprar'),c.perdidos)}${linea(tr('Vendido'),pesos(c.ingresos))}${linea(tr('Surtido'),'−'+pesos(c.compras))}${linea(tr('Arriendo y comida'),'−'+pesos(c.arriendo))}${c.deudaVieja?linea(tr('Deuda de antes, con interés'),'−'+pesos(c.deudaVieja+c.interes)):''}${c.panPerdido?linea(tr('Pan que sobró'),tr('{n} perdidos',{n:c.panPerdido})):''}${linea(tr('El día dejó'),(ganancia<c.arriendo?'−':'')+pesos(Math.abs(ganancia-c.arriendo)),'total')}${linea(tr('En la caja'),pesos(e.plata))}${linea(tr('Clientela'),clientelaDe(e.clientela))}</dl>
    <blockquote>${c.falto?tr('No alcanzó: queda debiendo {plata}. {nombre} dice que mañana es otro día, y que no se demore.',{plata:pesos(e.deuda),nombre:barrio().proveedor.nombre}):ganancia>c.arriendo?tr('¡Eso! Pagó todo y le sobró. La cuadra ya pregunta por su tinto.'):tr('Pagó, raspando. Mire a qué hora se llena cada esquina.')}</blockquote>
-   <div class="acciones">${listo(tr('Dormir y madrugar'))}</div>`,()=>{siguiente(e);guardar();hora=-1;e.cola=[];alBarrio().then(()=>{if(activo)say(tr('Día {n}. {clima}',{n:e.dia,clima:climaDe(clima(e))}))})})
+   <div class="acciones">${listo(tr('Dormir y madrugar'))}</div>`,()=>historia.noche(()=>{siguiente(e);guardar();hora=-1;e.cola=[];alBarrio().then(()=>{if(activo)say(tr('Día {n}. {clima}',{n:e.dia,clima:climaDe(clima(e))}))})}))
  }
 
  // --- El reloj ---
@@ -282,6 +285,7 @@ export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
   if(h!==hora){hora=h;ponerHora(h);guardar()}
   if(e.hora>=22)return terminarDia()
   estorbar()
+  historia.tic(paso)
   if(ahora-pintado>120){pintado=ahora;pintar()}
  }
 
@@ -289,6 +293,7 @@ export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
  const metros=m=>m<1000?tr('{n} m',{n:round(m)}):tr('{n} km',{n:(m/1000).toLocaleString(region,{maximumFractionDigits:1})})
  function pintar(){
   if(!activo)return
+  historia.pintar()
   const q=esquina(),v=barrio().proveedor,pide=e.cola[0]
   const surte=e.hora<20&&(!e.inventario.cafe&&!e.inventario.agua||!e.inventario.vasos&&!e.inventario.agua)
   poner(cuando,tr('Día {n}',{n:e.dia})+' · '+horaDe(e.hora))
