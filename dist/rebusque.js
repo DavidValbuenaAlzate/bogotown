@@ -1,7 +1,9 @@
 // «Vida bogotana»: llegar a un barrio, surtir, vender tinto en una esquina y hacer cuentas. Se trae al entrar desde
 // la pausa. Las reglas están en rebusqueLogica.js; aquí van las personas, el puesto, el reloj y los paneles.
 // La caja es propia y se guarda aparte: el modo no toca la plata, las armas ni los encargos del juego.
-import {BARRIOS,TIPOS,INSUMOS,PRECIOS,nueva,leer,comprar,precioInsumo,tic,atender,cerrar,siguiente,clima,arriendo,enPuesto} from './rebusqueLogica.js'
+import {BARRIOS,TIPOS,INSUMOS,PRECIOS,nueva,comprar,precioInsumo,tic,atender,cerrar,siguiente,clima,arriendo,enPuesto} from './rebusqueLogica.js'
+import {MODELOS,leerCiudad} from './rebusqueCiudad.js'
+import {panelCiudad} from './rebusqueCiudadPanel.js'
 import {sueloDePie} from './personajes.js'
 import {solidoSuelto} from './espacio.js'
 import {pesos} from './arsenal.js'
@@ -12,6 +14,7 @@ const CLAVE='bogotown.rebusque'
 const {sin,cos,hypot,atan2,floor,max,round,PI}=Math
 const CLIENTES=['mujer05','hombre12','mujer11','oficina05','hombre04','mujer14','hombre20','mujer68']
 const PROVEEDORES={centro:'mujer04',chapinero:'hombre03',kennedy:'mujer07',bolivar:'hombre05'}
+Object.assign(PROVEEDORES,MODELOS)
 const AMARILLO=0xffdb61
 const nombreDe=k=>k==='cafe'?tr('Café'):k==='vasos'?tr('Vasos'):k==='agua'?tr('Agua'):tr('Pan')
 const pedidoDe=k=>k==='tinto'?tr('un tinto'):k==='pan'?tr('tinto con pan'):tr('un agua')
@@ -100,7 +103,7 @@ export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
  const listo=(t=tr('Listo'),clase='si')=>`<button type="button" class="salir ${clase}">${t}</button>`
 
  function guardar(){if(e)try{localStorage.setItem(CLAVE,JSON.stringify(e))}catch{}}
- const guardado=()=>{try{return leer(localStorage.getItem(CLAVE))}catch{return null}}
+ const guardado=()=>{try{return leerCiudad(localStorage.getItem(CLAVE))}catch{return null}}
  addEventListener('pagehide',guardar)
 
  function menu(){
@@ -121,6 +124,15 @@ export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
    entrar(nueva(crypto.getRandomValues(new Uint32Array(1))[0]),true)
   })
  }
+
+ // --- La ciudad: otras localidades y sus puestos ---
+ const negocio=panelCiudad({tarjeta,panel,mostrar,titulo,listo,partida:()=>e,guardar,pintar,montar,libre,decir:say,async irAlPuesto(dice){
+  ocultar();hora=-1
+  // El proveedor cambia de persona con la localidad.
+  if(proveedor.cuerpo){proveedor.g.remove(proveedor.cuerpo);proveedor.cuerpo=proveedor.vida=null;proveedor.cargando=false}
+  montar();await alBarrio();guardar();pintar()
+  if(activo)say(dice)
+ }})
 
  // --- Las personas y el puesto ---
  let proveedor=null,fila=[],mostrador=null,puesto=null,quitar=null,ocupaEn=-1
@@ -258,7 +270,7 @@ export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
  function verCuentas(){
   const c=e.cuentas,ganancia=c.ingresos-c.compras
   const linea=(a,b,clase='')=>`<dt class="${clase}">${a}</dt><dd class="${clase}">${b}</dd>`
-  mostrar(titulo(tr('Cuentas del día {n}',{n:c.dia}))+`<dl>${linea(tr('Atendidos'),c.ventas)}${linea(tr('Se fueron sin comprar'),c.perdidos)}${linea(tr('Vendido'),pesos(c.ingresos))}${linea(tr('Surtido'),'−'+pesos(c.compras))}${linea(tr('Arriendo y comida'),'−'+pesos(c.arriendo))}${c.deudaVieja?linea(tr('Deuda de antes, con interés'),'−'+pesos(c.deudaVieja+c.interes)):''}${c.panPerdido?linea(tr('Pan que sobró'),tr('{n} perdidos',{n:c.panPerdido})):''}${linea(tr('El día dejó'),(ganancia<c.arriendo?'−':'')+pesos(Math.abs(ganancia-c.arriendo)),'total')}${linea(tr('En la caja'),pesos(e.plata))}${linea(tr('Clientela'),clientelaDe(e.clientela))}</dl>
+  mostrar(titulo(tr('Cuentas del día {n}',{n:c.dia}))+`<dl>${linea(tr('Atendidos'),c.ventas)}${linea(tr('Se fueron sin comprar'),c.perdidos)}${linea(tr('Vendido'),pesos(c.ingresos))}${linea(tr('Surtido'),'−'+pesos(c.compras))}${linea(tr('Arriendo y comida'),'−'+pesos(c.arriendo))}${c.deudaVieja?linea(tr('Deuda de antes, con interés'),'−'+pesos(c.deudaVieja+c.interes)):''}${c.panPerdido?linea(tr('Pan que sobró'),tr('{n} perdidos',{n:c.panPerdido})):''}${linea(tr('El día dejó'),(ganancia<c.arriendo?'−':'')+pesos(Math.abs(ganancia-c.arriendo)),'total')}${negocio.cuentas(c)}${linea(tr('En la caja'),pesos(e.plata))}${linea(tr('Clientela'),clientelaDe(e.clientela))}</dl>
    <blockquote>${c.falto?tr('No alcanzó: queda debiendo {plata}. {nombre} dice que mañana es otro día, y que no se demore.',{plata:pesos(e.deuda),nombre:barrio().proveedor.nombre}):ganancia>c.arriendo?tr('¡Eso! Pagó todo y le sobró. La cuadra ya pregunta por su tinto.'):tr('Pagó, raspando. Mire a qué hora se llena cada esquina.')}</blockquote>
    <div class="acciones">${listo(tr('Dormir y madrugar'))}</div>`,()=>{siguiente(e);guardar();hora=-1;e.cola=[];alBarrio().then(()=>{if(activo)say(tr('Día {n}. {clima}',{n:e.dia,clima:climaDe(clima(e))}))})})
  }
@@ -304,7 +316,7 @@ export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
   else if(pide){
    dice=tr('Piden {cosa}',{cosa:pedidoDe(pide.pide)})+(e.cola.length>1?' · '+tr('{n} más en la fila',{n:e.cola.length-1}):'')
    aviso=tr('Piden {cosa}',{cosa:pedidoDe(pide.pide)})
-  }else dice=e.hora<7?tr('Antes de las 7 pasa poca gente.'):tr('Esperando a la clientela…')
+  }else dice=e.hora<7?tr('Antes de las 7 pasa poca gente.'):negocio.evento()||tr('Esperando a la clientela…')
   poner(texto,dice)
   flecha.style.display=lejos&&e.hora<20?'':'none'
   if(lejos)flecha.style.transform=`rotate(${atan2(destino.x-p.x,p.z-destino.z)-p.a-(p.aim||0)}rad)`

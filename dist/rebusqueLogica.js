@@ -24,6 +24,8 @@ export const BARRIOS={
  bolivar:{nombre:'Ciudad Bolívar',arriendo:52000,gente:.97,proveedor:P(-2438,16943,-1.73,'Don Eusebio'),esquinas:[
   P(-2469.5,16854.5,2.8,'Carrera 17M con Calle 66A Sur','paradero'),P(-2470,16794.5,.34,'Calle 66 Sur con Transversal 17M','oficinas'),P(-2394.5,16878.5,2.72,'Calle 67 Sur con Carrera 17K','parque')]}
 }
+// Ganchos de la ciudad entera (rebusqueCiudad.js): gente(e,tipo) y cerrar(e).
+export const GANCHOS={}
 const INICIAL=40000,FIN=22,CIERRA=20,COLA=4,RECARGO=1.4
 const limitar=(v,a,b,d)=>Number.isFinite(v)?Math.max(a,Math.min(b,v)):d
 // Azar con semilla: el estado vive en la partida (mulberry32).
@@ -34,7 +36,7 @@ function azar(e){
 export function nueva(semilla,barrio){
  const e={v:1,semilla:semilla>>>0,azar:semilla>>>0,barrio:'centro',dia:1,hora:5,fase:'dia',plata:INICIAL,deuda:0,
   inventario:{cafe:0,vasos:0,agua:0,pan:0},precio:1,esquina:0,napa:false,clientela:1,cola:[],espera:0,ocupado:0,hoy:vacio(),cuentas:null}
- const ids=Object.keys(BARRIOS),sorteo=ids[Math.floor(azar(e)*ids.length)]
+ const ids=Object.keys(BARRIOS).slice(0,4),sorteo=ids[Math.floor(azar(e)*ids.length)]
  e.barrio=barrio||sorteo
  return e
 }
@@ -72,7 +74,7 @@ export function ritmo(tipo,hora,precio,tiempo,clientela){
  const t=TIPOS[tipo],base=hora<7?t.horas[0]*.35:t.horas[franja(hora)]
  return base*t.precio[precio]*CLIMA[tiempo].gente*clientela
 }
-export const arriendo=e=>Math.round(BARRIOS[e.barrio].arriendo*(1+.07*Math.min(e.dia-1,8))/100)*100
+export const arriendo=e=>Math.round(BARRIOS[e.ciudad?.casa||e.barrio].arriendo*(1+.07*Math.min(e.dia-1,8))/100)*100
 const paciencia=e=>Math.max(11,18-e.dia)
 export const enPuesto=(e,x,z)=>{const q=BARRIOS[e.barrio].esquinas[e.esquina];return Math.hypot(x-q.x,z-q.z)<6}
 export const precioInsumo=(e,k)=>Math.round(INSUMOS[k].precio*(e.hora<7?1:RECARGO)/100)*100
@@ -106,7 +108,7 @@ export function tic(e,dt,presente){
  }
  if(!presente){e.espera=0;return r}
  const tipo=BARRIOS[e.barrio].esquinas[e.esquina].tipo
- const porHora=ritmo(tipo,e.hora,e.precio,clima(e),e.clientela)*BARRIOS[e.barrio].gente
+ const porHora=ritmo(tipo,e.hora,e.precio,clima(e),e.clientela)*BARRIOS[e.barrio].gente*(GANCHOS.gente?.(e,tipo)??1)
  if(!porHora)return r
  // Llegadas de Poisson: se sortea cuántos turnos faltan y se gastan al ritmo de la hora.
  if(e.espera<=0)e.espera=.25-Math.log(1-azar(e))*.75
@@ -137,9 +139,11 @@ export function atender(e){
 // Cuentas del día. Lo que no alcance queda debiéndose (con interés) y se nota en la clientela.
 export function cerrar(e){
  if(e.fase==='cuentas')return e.cuentas
+ const puestos=GANCHOS.cerrar?.(e)
  const renta=arriendo(e),interes=Math.round(e.deuda*.1),total=renta+e.deuda+interes
  const pagado=Math.min(e.plata,total),falto=total-pagado
  e.cuentas={...e.hoy,dia:e.dia,arriendo:renta,deudaVieja:e.deuda,interes,pagado,falto,panPerdido:e.inventario.pan}
+ if(puestos)e.cuentas.puestos=puestos
  // La deuda tiene tope (dos arriendos): el casero perdona lo demás y la partida no se vuelve un pozo.
  e.plata-=pagado;e.deuda=Math.min(falto,renta*2);e.inventario.pan=0;e.cola=[]
  // No pagar se sabe en la cuadra.

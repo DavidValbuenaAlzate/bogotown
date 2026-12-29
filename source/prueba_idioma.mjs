@@ -5,8 +5,9 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {elegirIdioma,idioma,tr,region,sinIdioma} from '../dist/idioma.js'
 import ingles from '../dist/ingles.js'
 import rebusque from '../dist/rebusqueTextos.js'
+import rebusqueCiudad from '../dist/rebusqueCiudadTextos.js'
 // «Vida bogotana» trae su inglés al entrar y lo suma al del juego.
-Object.assign(ingles,rebusque)
+Object.assign(ingles,rebusque,rebusqueCiudad)
 const dist=new URL('../dist/',import.meta.url),leer=f=>readFileSync(new URL(f,dist),'utf8')
 
 // Qué idioma sale. Manda el enlace, luego lo elegido, luego el navegador en su orden; si no, español.
