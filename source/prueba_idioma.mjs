@@ -7,6 +7,8 @@ import ingles from '../dist/ingles.js'
 import rebusque from '../dist/rebusqueTextos.js'
 // «Vida bogotana» trae su inglés al entrar y lo suma al del juego.
 Object.assign(ingles,rebusque)
+// «La Vuelta a Bogotá», igual.
+Object.assign(ingles,(await import('../dist/vueltaTextos.js')).default)
 const dist=new URL('../dist/',import.meta.url),leer=f=>readFileSync(new URL(f,dist),'utf8')
 
 // Qué idioma sale. Manda el enlace, luego lo elegido, luego el navegador en su orden; si no, español.

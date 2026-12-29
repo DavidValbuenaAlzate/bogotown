@@ -604,8 +604,10 @@ const claveCiclovia='bogotown.ciclovia'
 let modoCiclovia='real'
 try{const v=localStorage.getItem(claveCiclovia);if(v==='siempre'||v==='no')modoCiclovia=v}catch{}
 if(opciones.has('ciclovia'))modoCiclovia=opciones.get('ciclovia')==='0'?'no':'siempre'
+// «La Vuelta a Bogotá» (vueltaBogota.js) deja aquí si va corriendo y por dónde, para que no haya balas ni niños cerca.
+const carrera={}
 const ciclo=crearCiclovia({T,scene,camera,altura,telefono,circuitos:circuitosCerrados,modo:modoCiclovia,
- armado:()=>jugador.estado.arma>0||ley.estrellas>0,motores:l=>red.motores(l),cargando:()=>!cargaInicial.hidden,alCambiar:abierta=>{
+ armado:()=>jugador.estado.arma>0||ley.estrellas>0,motores:l=>{red.motores(l);carrera.peligros?.(l)},cargando:()=>!cargaInicial.hidden,alCambiar:abierta=>{
  if(modoCiclovia!=='real')return
  const avisar=()=>cargaInicial.hidden?say(abierta?tr('Hoy hay ciclovía hasta las 2 de la tarde'):tr('Se acabó la ciclovía por hoy')):setTimeout(avisar,900)
  avisar()
@@ -643,7 +645,7 @@ function comer(puesto){
 }
 const tienda=armeria({hud:$('#hud'),say,gente,liberar:()=>raton?.soltar(),alComprar:()=>ruidos.compra()})
 const jugador=accion({T,scene,camera,p,contacto,altura,bloqueo:blocked,piso,say,sonido:(i,id)=>id?ruidos.disparo(id):i===-1?ruidos.vacio():ruidos.gesto(i),
- habilitado:()=>!paused&&!viajando&&!hogar.ocupado&&!clean&&!jugadorSalud.muerto&&cargaInicial.hidden&&!document.hidden,
+ habilitado:()=>!paused&&!viajando&&!hogar.ocupado&&!clean&&!jugadorSalud.muerto&&cargaInicial.hidden&&!document.hidden&&!carrera.corriendo,
  activar:soltarVista,invalidar:()=>suavizado.invalidar(),tercera:tercera&&!soloVista,estatica:soloVista,alDisparar:disparoJugador,persona:personaDe(ropero.puesta)})
 const vestuario=ropa({hud:$('#hud'),say,gente,liberar:()=>raton?.soltar(),vestir:id=>jugador.vestir(id),alComprar:()=>ruidos.compra()})
 const hogar=casas({parqueo,hud:$('#hud'),say,gente,liberar:()=>raton?.soltar(),p,auto:()=>ultimoAuto,curar:n=>jugadorSalud.curar(n),alPagar:()=>ruidos.compra(),
@@ -913,7 +915,8 @@ function pause(){
 $('#menu').onclick=$('#close').onclick=pause;$('#help').onclick=e=>{if(e.target===$('#help'))pause()}
 $('#reset').onclick=()=>{pause();volver()}
 // Vida bogotana (rebusque.js) se trae al entrar; sólo se empieza a pie y sin nada entre manos.
-let rebusque;$('#vidaBogotana').onclick=()=>{pause();(rebusque??=import('./rebusque.js').then(m=>m.rebusque({T,scene,p,altura,say,hud:$('#hud'),gente,soltar:stop,ir:(x,z,a)=>viajar(x,z,a,.13,'Vida bogotana'),
+let rebusque;$('#vidaBogotana').onclick=()=>{pause();(rebusque??=import('./rebusque.js').then(m=>m.rebusque({T,scene,p,altura,say,hud:$('#hud'),gente,soltar:stop,ir:(x,z,a,nombre='Vida bogotana')=>viajar(x,z,a,.13,nombre),camera,red,carrera,telefono,mats,
+ ocupado:()=>!!(hogar.ocupado||jugadorSalud.muerto||ley.estrellas||mision.activa||camello.activo),
  libre:()=>!p.seat&&!hogar.ocupado&&!jugadorSalud.muerto&&!ley.estrellas&&!mision.activa&&!camello.activo&&!red.activo}))).then(v=>v.menu(),e=>{console.warn(e);rebusque=null;say(tr('No se pudo cargar el modo'))})}
 $('#sonidoMando').onclick=audio
 $('#zoomMando').oninput=e=>{escalaMini=Number(e.target.value)}
