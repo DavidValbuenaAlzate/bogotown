@@ -21,7 +21,8 @@ const clientelaDe=c=>c<.85?tr('poca'):c<1.1?tr('normal'):c<1.35?tr('buena'):tr('
 const horaDe=h=>{const m=floor(h*6)%6*10;return tr(h<12?'{h} a. m.':'{h} p. m.',{h:(floor(h)%12||12)+':'+String(m).padStart(2,'0')})}
 const gracias=()=>[tr('Uy, quedó como para resucitar.'),tr('Gracias, sumercé. Mañana vuelvo.'),tr('Con este frío, usted me salvó la vida.'),tr('Qué tinto tan bueno, no le cuente a la competencia.'),tr('Vuelvo apenas salga del trancón, o sea el jueves.')]
 
-export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
+export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre,...carrera}){
+ let laVuelta=null
  const $=s=>document.querySelector(s)
  const probar=new URLSearchParams(location.search).has('pruebas')
  let e=null,activo=false,previo=null,vuelta=0,antes=0,acumulado=0,pintado=0,hora=-1,turno=0,vistas=0
@@ -108,10 +109,17 @@ export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
   mostrar(titulo(tr('Vida bogotana'))+`<p>${tr('Llegó de otra región con una maleta. Surta, venda tinto, pague el arriendo y vuelva a empezar mañana.')}</p>
    <div class="acciones">${g?`<button type="button" class="si" data-op="seguir">${tr('Seguir: día {n} en {barrio}',{n:g.dia,barrio:BARRIOS[g.barrio].nombre})}</button>`:''}
    ${activo?`<button type="button" data-op="puesto">${tr('Mi puesto')}</button><button type="button" data-op="salir">${tr('Salir del modo')}</button>`:''}
+   <button type="button" data-op="vuelta">${tr('La Vuelta a Bogotá')}</button>
    <button type="button" class="${g?'':'si'}" data-op="empezar">${g?tr('Empezar de nuevo'):tr('Empezar')}</button>${listo(tr('Cerrar'),'')}</div>`)
   const boton=op=>panel.querySelector(`[data-op=${op}]`)
   const con=(op,f)=>{const b=boton(op);if(b)b.onclick=f}
   con('seguir',()=>entrar(g))
+  // La Vuelta (vueltaBogota.js) también se trae al entrar; no se corre con el puesto abierto.
+  con('vuelta',()=>{
+   if(activo){say(tr('Termina lo que estás haciendo y vuelve a intentarlo'));return}
+   ocultar()
+   ;(laVuelta??=import('./vueltaBogota.js').then(m=>m.vueltaBogota({T,scene,p,altura,say,hud,gente,soltar,ir,...carrera}))).then(v=>v.menu(),x=>{console.warn(x);laVuelta=null;say(tr('No se pudo cargar el modo'))})
+  })
   con('puesto',verPuesto)
   con('salir',()=>{ocultar();salir()})
   // Con partida guardada, empezar de nuevo pide un segundo toque.
