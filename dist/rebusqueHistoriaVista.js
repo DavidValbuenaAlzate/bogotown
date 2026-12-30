@@ -99,7 +99,7 @@ export function historiaVista({p,gente,say,tarjeta,mostrar,titulo,listo,panel,gu
   if(!h)return
   destino=null
   let dice
-  if(h.paso>=7)dice=tr('La Vuelta a Bogotá le espera. Toque para ver su historia.')
+  if(h.paso>=7)dice=tr('Terminó su primera semana. Toque para ver su historia.')
   else if(!c)dice=tr('Día {n} de 7 de su historia',{n:h.paso+1})
   else{
    const d=c.def,casa=i=>PUNTOS[h.barrio][i]
@@ -169,7 +169,7 @@ export function historiaVista({p,gente,say,tarjeta,mostrar,titulo,listo,panel,gu
    guardar();pintar()
    const final=e.historia.paso===7?FINALES()[e.historia.final]:null
    mostrar(titulo(tr('Quedó decidido'))+`<p>${r}</p><div class="acciones">${listo(final?tr('Ver cómo terminó la semana'):tr('A dormir'))}</div>`,
-    final?()=>mostrar(titulo(final.titulo)+`<p>${final.texto}</p><p><b>${tr('Se viene la Vuelta a Bogotá: inscríbase y corra con su gente. El puesto aquí sigue.')}</b></p><div class="acciones">${listo(tr('A dormir'))}</div>`,dormir):dormir)
+    final?()=>mostrar(titulo(final.titulo)+`<p>${final.texto}</p><p><b>${tr('El puesto aquí sigue: mañana se vende tinto otra vez.')}</b></p><div class="acciones">${listo(tr('A dormir'))}</div>`,dormir):dormir)
   }
  }
  return {tic,pintar:pintarLinea,noche}

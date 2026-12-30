@@ -326,7 +326,7 @@ export default {
  "Puesto de {nombre}":"{nombre}’s stall",
  "Entregar a {nombre}":"Deliver to {nombre}",
  "Todavía falta: {cosa} × {n}":"Still short: {cosa} × {n}",
- "La Vuelta a Bogotá le espera. Toque para ver su historia.":"The Vuelta a Bogotá awaits. Tap to see your story.",
+ "Terminó su primera semana. Toque para ver su historia.":"Your first week is over. Tap to see your story.",
  "Día {n} de 7 de su historia":"Day {n} of 7 of your story",
  "Día {n} de 7: a las 10 sale un encargo":"Day {n} of 7: a favor comes up at 10",
  "Encargo cumplido. Falta cerrar el día.":"Favor done. Time to close the day later.",
@@ -354,6 +354,6 @@ export default {
  "Quedó decidido":"Decided",
  "Ver cómo terminó la semana":"See how the week ended",
  "A dormir":"Go to sleep",
- "Se viene la Vuelta a Bogotá: inscríbase y corra con su gente. El puesto aquí sigue.":"The Vuelta a Bogotá is coming: sign up and ride with your people. The stall stays right here.",
+ "El puesto aquí sigue: mañana se vende tinto otra vez.":"The stall stays right here: tomorrow you sell tinto again.",
  "Ya es suyo":"Yours"
 }
