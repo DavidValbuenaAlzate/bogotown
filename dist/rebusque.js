@@ -61,7 +61,7 @@ export function rebusque({T,scene,p,altura,say,hud,gente,soltar,ir,libre}){
   #rebusque :focus-visible,#rebusquePanel :focus-visible{outline:3px solid var(--lime);outline-offset:2px}
   body.rebusque #mision:not(.activa),body.rebusque #plata,body.rebusque #abrirSala{display:none}
   .rebusque-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  @media(max-width:700px){#rebusque{left:12px;right:12px;width:auto;top:calc(var(--top) + 190px);padding:9px 12px;font-size:13px}#rebusque .stock{margin:3px 0}#rebusque footer{margin-top:6px}}
+  @media(max-width:700px){body.rebusque #toast{top:calc(var(--top) + 350px)}#rebusque{left:12px;right:12px;width:auto;top:calc(var(--top) + 190px);padding:9px 12px;font-size:13px}#rebusque .stock{margin:3px 0}#rebusque footer{margin-top:6px}}
   @media(max-height:480px){#rebusque{top:calc(var(--top) + 52px);width:250px;padding:7px 10px}#rebusque .stock{display:none}#rebusquePanel{max-height:94dvh;padding:14px}}
   @media(prefers-reduced-motion:reduce){#rebusquePanel,#rebusque button,#rebusquePanel button{transition:opacity .2s}@starting-style{#rebusquePanel[open]{transform:none}}}`
  document.head.appendChild(estilo)
