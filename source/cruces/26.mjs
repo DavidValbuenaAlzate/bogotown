@@ -28,6 +28,7 @@ const cerca=(eje,x,z)=>{
 // ---------------------------------------------------------------- calzadas hundidas
 const TRAMOS=[['Calle 26 · Carrera 30 y Calle 34',-Infinity,600],['Calle 26 · Avenida Caracas',600,1262],['Calle 26 · Carrera 13',1262,1455],['Calle 26 · Carrera 10',1455,1580],['Calle 26 · Carrera 7',1580,1950],['Calle 26 · Carrera 3',1950,Infinity]],MUSEO='TransMilenio · Museo Nacional'
 const obras=new Map([...TRAMOS.map(([n])=>[n,[]]),[MUSEO,[]]])
+const colas=[]
 const obra=eje=>{const [x,z]=eje[floor(eje.length/2)];return x>1400&&x<1560&&z<7225?obras.get(MUSEO): obras.get(TRAMOS.find(([,a,b])=>x>=a&&x<b)[0])}
 // Donde la calzada sale a la calle, los últimos 3 m van a ras y de ahí se separa del suelo a lo sumo 20 cm por metro: si no, un carro que pasa
 // por la calle de arriba cae en la boca de la rampa.
@@ -46,6 +47,8 @@ for(const p of datos.piezas){
  // Donde ya va a ras la pinta la calle (o carrilTM.js): otra losa encima duplicaba la demarcación.
  const ini=max(0,eje.findIndex(q=>q[2]<0)-1),fin=min(eje.length,eje.findLastIndex(q=>q[2]<0)+2)
  if(fin-ini>2)obra(eje).push([p.ancho,p.carriles,!!p.bus,p.entrada&&p.entrada-ini,p.salida&&p.salida-ini,eje.slice(ini,fin)])
+ // Lo que sigue a ras no se dibuja aquí, pero es calzada: la rampa que se le une en sus últimos metros no lleva muro.
+ for(const cola of [eje.slice(0,ini+1),eje.slice(fin-1)])if(cola.length>1)colas.push([p.ancho,,,,,cola])
 }
 // Separadores: [x, z, piso, 0, semiancho, cima, techada] relativos al suelo.
 const separadores=datos.separadores.map(g=>g.map(([x,z,a,b,w,techada,liso])=>{
@@ -57,13 +60,13 @@ const pasos=[...obras].filter(([,r])=>r.length)
 // ---------------------------------------------------------------- muros
 // Un costado va sin muro sólo donde da a otra calzada o a un separador. La marca es por estación (cada 2 a 5 m): donde el
 // vecino empieza o termina a mitad de tramo se veía el fondo. Se mide cada 50 cm y se parte el tramo ahí.
-const tramosPiso=new Map(),celdaPiso=v=>floor(v/6)
-for(const [,rutas] of pasos)for(const r of rutas)for(let i=1;i<r[5].length;i++){
+const tramosPiso=new Map(),tramosRas=new Map(),celdaPiso=v=>floor(v/6)
+for(const [mapa,rutas] of [...pasos.map(([,q])=>[tramosPiso,q]),[tramosRas,colas]])for(const r of rutas)for(let i=1;i<r[5].length;i++){
  const a=r[5][i-1],b=r[5][i],L=hypot(b[0]-a[0],b[1]-a[1]); if(L<=.01)continue
  const q=[r,a[0],a[1],(b[0]-a[0])/L,(b[1]-a[1])/L,L,a[4],b[4]],m=max(a[4],b[4])+1
- for(let u=celdaPiso(min(a[0],b[0])-m);u<=celdaPiso(max(a[0],b[0])+m);u++)for(let v=celdaPiso(min(a[1],b[1])-m);v<=celdaPiso(max(a[1],b[1])+m);v++){const k=u*1e5+v;if(!tramosPiso.has(k))tramosPiso.set(k,[]);tramosPiso.get(k).push(q)}
+ for(let u=celdaPiso(min(a[0],b[0])-m);u<=celdaPiso(max(a[0],b[0])+m);u++)for(let v=celdaPiso(min(a[1],b[1])-m);v<=celdaPiso(max(a[1],b[1])+m);v++){const k=u*1e5+v;if(!mapa.has(k))mapa.set(k,[]);mapa.get(k).push(q)}
 }
-const conPiso=(x,z,m,menos)=>!!tramosPiso.get(celdaPiso(x)*1e5+celdaPiso(z))?.some(([r,a,b,u,v,L,w,W])=>{
+const conPiso=(x,z,m,menos,mapa=tramosPiso)=>!!mapa.get(celdaPiso(x)*1e5+celdaPiso(z))?.some(([r,a,b,u,v,L,w,W])=>{
  if(r===menos)return false
  const p=x-a,q=z-b,t=p*u+q*v;return t>-m&&t<L+m&&abs(p*v-q*u)<w+(W-w)*max(0,min(1,t/L))+m
 })
@@ -74,8 +77,11 @@ for(const [,rutas] of pasos)for(const r of rutas){
  for(let i=1;i<viejo.length;i++){
   const a=viejo[i-1],b=viejo[i],L=hypot(b[0]-a[0],b[1]-a[1]),u=(b[0]-a[0])/L,v=(b[1]-a[1])/L,n=max(1,round(L/.5)),marca=a[3]|b[3],libre=[]
   for(let k=0;k<n;k++){
-   const t=(k+.5)/n,w=a[4]+(b[4]-a[4])*t,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t
-   libre.push([[1,-1],[2,1]].reduce((m,[bit,s])=>m|(marca&bit&&conPiso(x-s*v*(w+.45),z+s*u*(w+.45),.12,r)?bit:0),0))
+   const t=(k+.5)/n,somero=a[2]+(b[2]-a[2])*t>-.2,w=a[4]+(b[4]-a[4])*t,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t
+   libre.push([[1,-1],[2,1]].reduce((m,[bit,s])=>{
+    const X=x-s*v*(w+.45),Z=z+s*u*(w+.45)
+    return m|(marca&bit&&(conPiso(X,Z,.12,r)||somero&&conPiso(X,Z,.12,r,tramosRas))?bit:0)
+   },0))
   }
   const punto=t=>{if(t===1)return b.slice();const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,Y=altura(a[0],a[1])+a[2]+(altura(b[0],b[1])+b[2]-altura(a[0],a[1])-a[2])*t;return [red(x,100),red(z,100),a[2]&&b[2]?red(min(-.06,Y-altura(x,z))):red(a[2]+(b[2]-a[2])*t),0,red(a[4]+(b[4]-a[4])*t)]}
   for(let k=0;k<n;k++)if(k===n-1||libre[k+1]!==libre[k]){nuevo.push(punto((k+1)/n));abiertos.push(libre[k])}

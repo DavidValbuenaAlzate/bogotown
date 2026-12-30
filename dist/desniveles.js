@@ -42,7 +42,7 @@ function indexar(nombre,rutas,local=false,recto=false){
    // El margen cubre el pretil y el cuerpo de quien se acerca (excavado).
    const a=min(x,X),b=min(z,Z),c=max(x,X),d=max(z,Z),w=max(p,q)+1.4
    caja[0]=min(caja[0],a);caja[1]=min(caja[1],b);caja[2]=max(caja[2],c);caja[3]=max(caja[3],d)
-   const s={x,z,h,H,L,u:du/L,v:dv/L,ancho:p,mas:(q-p)/L,bus,nombre,cerrado,peatonal,local,recto,cubierto:i>entrada&&i<=salida||!!techada&&!!techo}
+   const s={x,z,h,H,L,u:du/L,v:dv/L,ancho:p,mas:(q-p)/L,lados:local?0:A[3]|B[3],bus,nombre,cerrado,peatonal,local,recto,cubierto:i>entrada&&i<=salida||!!techada&&!!techo}
    for(let j=floor((b-w)/celda);j<=floor((d+w)/celda);j++)for(let k=floor((a-w)/celda);k<=floor((c+w)/celda);k++){
     const k2=clave(k,j)
     if(!rejilla.has(k2))rejilla.set(k2,[])
@@ -128,17 +128,18 @@ export function nombrePaso(x,z){
 
 // Con margen (radio de quien se acerca) la franja incluye el pretil de la
 // coronación (0,18 m tras el muro) desde la cota en que se dibuja (-0,08 m).
+// `lados`: costados que dan a otra calzada y no llevan muro (1 izquierda, 2 derecha).
 export function excavado(x,z,margen=0,umbral=.30){
  const lista=rejilla.get(clave(floor(x/celda),floor(z/celda)))
  if(!lista)return false
  for(const s of lista){
   if(s.cubierto)continue
   const dx=x-s.x,dz=z-s.z,t=dx*s.u+dz*s.v
-  const lateral=abs(dx*s.v-dz*s.u)
+  const signo=dx*s.v-dz*s.u,lateral=abs(signo)
   if(t<0||t>s.L)continue
   const ancho=s.ancho+s.mas*t
   if(lateral>=ancho+.11+margen)continue
-  if(mezclar(s.h,s.H,t/s.L)< -umbral||margen>0&&lateral>ancho-.12&&min(s.h,s.H)<=-.08)return true
+  if(mezclar(s.h,s.H,t/s.L)< -umbral||margen>0&&lateral>ancho-.12&&min(s.h,s.H)<=-.08&&!(s.lados&(signo>0?1:2)))return true
  }
  return false
 }
