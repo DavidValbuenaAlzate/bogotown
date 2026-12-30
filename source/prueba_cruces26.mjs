@@ -47,6 +47,14 @@ for(const r of datos.rutas)for(const [a,b] of r.tramos)for(const vuelta of [fals
  })
  if(hondo>-.4)mal(r.nombre,'no baja:',hondo.toFixed(1))
 }
+// 1b. Donde la oreja de la Caracas se une a la 26 no hay muro en medio de la calzada: cabe una bicicleta por el eje y a los lados.
+{const [,,,,,eje]=zona.pasos.find(([n])=>n==='Calle 26 · Avenida Caracas')[1].find(r=>r[0]===3.8&&r[5].some(q=>hypot(q[0]-1245.92,q[1]-7163.43)<1))
+ const i=eje.findIndex(q=>hypot(q[0]-1245.92,q[1]-7163.43)<1),[x,z]=eje[i],[X,Z]=eje[i-1],L=hypot(x-X,z-Z),u=(x-X)/L,v=(z-Z)/L,A=atan2(u,-v)
+ for(const lado of [-1.5,-1,-.5,0,.5,1])for(let d=-12,n=null;d<10;d+=.25){
+  const a=x+u*d-v*lado,b=z+v*d+u*lado;n=offsetPaso(a,b,A,n??pasoDeRuta(a,b,A))
+  if(excavado(a,b,.61)&&!permitePaso(a,b,A,n,false,.61)){mal('Unión de la Caracas con la 26: muro a',lado,'m del eje, en',a.toFixed(1),b.toFixed(1));break}
+ }
+}
 // 2. Techo: 4 m libres o más bajo cada losa, medidos en el eje y con el suelo del juego (de 5 a 5,5 en casi todas).
 for(const [nombre,rutas] of zona.pasos)for(const [,,,e,s,eje,,,sep] of rutas)if(!sep)for(let i=e+1;i<=s;i++){
  const [x,z,h]=eje[i],libre=min(altura(x,z)-.18-(altura(x,z)+h+.186),5.5)
