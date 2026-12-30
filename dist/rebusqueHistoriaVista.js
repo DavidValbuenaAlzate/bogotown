@@ -17,7 +17,7 @@ export function historiaVista({p,gente,say,tarjeta,mostrar,titulo,listo,panel,gu
  estilo.textContent=`#rebusque button.historia{display:flex;align-items:center;gap:9px;width:100%;margin-top:8px;padding:7px 12px;border-radius:14px;background:#ffffff14;text-align:left;font-weight:600;line-height:1.3}
   #rebusque button.historia svg{flex:none;width:16px;height:16px;color:var(--lime)}
   #rebusquePanel .acciones button small{display:block;font-weight:400;opacity:.75}#rebusquePanel h3{margin:16px 0 4px;font-size:15px}
-  @media(max-width:700px){#rebusque button.historia{margin-top:6px;min-height:34px;padding:5px 12px}}
+  @media(max-width:700px){html body.rebusque #toast{top:calc(var(--top) + 395px)}#rebusque button.historia{margin-top:6px;min-height:34px;padding:5px 12px}}
   @media(max-height:480px){#rebusque button.historia{margin-top:5px;min-height:32px;padding:4px 10px;font-size:12px}}`
  document.head.appendChild(estilo)
  const boton=document.createElement('button')
